@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bike Lock App</title>
+  <style>
+    body, html { margin: 0; padding: 0; font-family: Arial, sans-serif; height: 100%; }
+
+    /* Splash */
+    .splash {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: #3b4b46; display: flex; flex-direction: column;
+      justify-content: center; align-items: center; text-align: center;
+      color: #fff; z-index: 1000;
+      animation: fadeOut 1s ease forwards; animation-delay: 3s;
+    }
+    .splash img { width: 200px; animation: float 3s ease-in-out infinite; }
+    .splash h1 { font-size: 2.2rem; margin-top: 20px; font-weight: bold; letter-spacing: 2px; }
+    @keyframes float { 0% { transform: translateY(0); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0); } }
+    @keyframes fadeOut { to { opacity: 0; visibility: hidden; } }
+
+    /* Forms */
+    .container {
+      width: 350px; background: #fff; border: 1px solid #dbdbdb;
+      padding: 40px 30px; text-align: center; margin: 80px auto;
+      border-radius: 10px; opacity: 0; transform: translateY(50px);
+      animation: slideUp 1s ease forwards; animation-delay: 3.2s;
+    }
+    @keyframes slideUp { to { opacity: 1; transform: translateY(0); } }
+    .hidden { display: none; }
+    .container img { width: 80px; margin-bottom: 20px; }
+    input { width: 100%; padding: 10px; margin: 6px 0; border: 1px solid #dbdbdb; border-radius: 3px; background: #fafafa; }
+    button { width: 100%; padding: 10px; margin-top: 10px; background: #0984e3; border: none; border-radius: 5px; color: white; font-weight: bold; cursor: pointer; }
+    button:hover { background: #0768b3; }
+    .forgot { font-size: 12px; color: #00376b; text-decoration: none; display: block; margin-top: 10px; }
+    .link { margin-top: 20px; font-size: 14px; }
+    .link a { text-decoration: none; color: #0984e3; font-weight: bold; }
+    .terms { font-size: 12px; margin-top: 15px; color: #333; }
+    .terms a { color: #0984e3; text-decoration: none; }
+
+    /* Dashboard */
+    .dashboard { display: none; height: 100vh; background: #f5f6fa; }
+    .sidebar {
+      width: 220px; height: 100%; background: #005eb8; color: white;
+      position: fixed; left: 0; top: 0; padding: 20px;
+    }
+    .sidebar h2 { margin-bottom: 30px; }
+    .sidebar a { display: block; color: white; text-decoration: none; margin: 12px 0; padding: 8px; border-radius: 5px; }
+    .sidebar a:hover { background: rgba(255,255,255,0.2); }
+    .main { margin-left: 240px; padding: 20px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 20px; background: white; border-radius: 10px;
+      margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    /* Profile section */
+    .profile-container { position: relative; text-align: center; cursor: pointer; }
+    .profile-circle {
+      width: 60px; height: 60px;
+      border-radius: 50%;
+      background: #0984e3;
+      color: white;
+      font-size: 28px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+    .profile-name { margin-top: 5px; font-size: 14px; font-weight: bold; color: #333; }
+    .dropdown {
+      display: none; position: absolute; right: 0; top: 80px;
+      background: white; border: 1px solid #ccc; border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      width: 220px; text-align: left; padding: 15px; z-index: 100;
+    }
+    .dropdown p { margin: 8px 0; font-size: 14px; }
+    .dropdown button {
+      background: #e74c3c; width: 100%; padding: 8px;
+      border: none; border-radius: 5px; color: white; font-weight: bold;
+      cursor: pointer; margin-top: 10px;
+    }
+    .dropdown button:hover { background: #c0392b; }
+
+    /* OTP Button */
+    .otp-box {
+      margin-top: 30px;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      text-align: center;
+      width: 300px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Splash -->
+  <div class="splash">
+    <img src="https://img.icons8.com/emoji/256/bicycle-emoji.png" alt="Cycle">
+    <h1>SMART BIKE LOCK</h1>
+  </div>
+
+  <!-- Login -->
+  <div class="container" id="loginBox">
+    <img src="https://img.icons8.com/ios-filled/100/lock.png" alt="Lock Logo">
+    <form id="loginForm">
+      <input type="text" id="loginUser" placeholder="Email or Username" required>
+      <input type="password" id="loginPass" placeholder="Password" required>
+      <button type="submit">Log In</button>
+    </form>
+    <a href="#" class="forgot">Forgot password?</a>
+    <div class="link">Don’t have an account? <a href="#" id="showSignup">Sign up</a></div>
+  </div>
+
+  <!-- Sign Up -->
+  <div class="container hidden" id="signupBox">
+    <img src="https://img.icons8.com/ios-filled/100/lock.png" alt="Lock Logo">
+    <form id="signupForm">
+      <input type="text" id="signupEmail" placeholder="Email" required>
+      <input type="text" id="signupPhone" placeholder="Phone Number" required>
+      <input type="password" id="signupPass" placeholder="Password" required>
+      <input type="text" id="signupName" placeholder="Full Name" required>
+      <input type="text" id="signupUser" placeholder="Username" required>
+      <button type="submit">Sign Up</button>
+    </form>
+    <p class="terms">
+      By signing up, you agree to our <a href="#">Terms</a>, 
+      <a href="#">Privacy Policy</a>, and <a href="#">Cookies Policy</a>.
+    </p>
+    <div class="link">Have an account? <a href="#" id="showLogin">Log in</a></div>
+  </div>
+
+  <!-- Dashboard -->
+  <div class="dashboard" id="dashboard">
+    <div class="sidebar">
+      <h2>BikeLock</h2>
+      <a href="#">🏠 Home</a>
+      <a href="#">🔒 Lock Status</a>
+      <a href="#">📊 Usage Reports</a>
+      <a href="#">⚙ Settings</a>
+    </div>
+    <div class="main">
+      <div class="topbar">
+        <h3 id="welcomeText">Welcome!</h3>
+        <div class="profile-container" id="profileBtn">
+          <div class="profile-circle" id="profileCircle">U</div>
+          <div class="profile-name" id="profileName">User</div>
+          <div class="dropdown" id="profileDropdown">
+            <p><strong>Name:</strong> <span id="infoName">-</span></p>
+            <p><strong>Username:</strong> <span id="infoUser">-</span></p>
+            <p><strong>Email:</strong> <span id="infoEmail">-</span></p>
+            <p><strong>Phone:</strong> <span id="infoPhone">-</span></p>
+            <button id="logout">Log Out</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- OTP Section -->
+      <div class="otp-box">
+        <h3>🔑 Secure Your Bike</h3>
+        <button id="sendOtpBtn">Send OTP</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const signupForm = document.getElementById('signupForm');
+    const loginBox = document.getElementById('loginBox');
+    const signupBox = document.getElementById('signupBox');
+    const dashboard = document.getElementById('dashboard');
+
+    const showSignup = document.getElementById('showSignup');
+    const showLogin = document.getElementById('showLogin');
+    const logout = document.getElementById('logout');
+
+    const welcomeText = document.getElementById('welcomeText');
+    const infoName = document.getElementById('infoName');
+    const infoUser = document.getElementById('infoUser');
+    const infoEmail = document.getElementById('infoEmail');
+    const infoPhone = document.getElementById('infoPhone');
+    const profileCircle = document.getElementById('profileCircle');
+    const profileName = document.getElementById('profileName');
+    const profileBtn = document.getElementById('profileBtn');
+    const profileDropdown = document.getElementById('profileDropdown');
+    const sendOtpBtn = document.getElementById('sendOtpBtn');
+
+    let userData = {};
+
+    // Switch login/signup
+    showSignup.addEventListener('click', (e) => {
+      e.preventDefault();
+      loginBox.classList.add('hidden');
+      signupBox.classList.remove('hidden');
+    });
+    showLogin.addEventListener('click', (e) => {
+      e.preventDefault();
+      signupBox.classList.add('hidden');
+      loginBox.classList.remove('hidden');
+    });
+
+    // Login
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = document.getElementById('loginUser').value;
+      const pass = document.getElementById('loginPass').value;
+
+      if ((userData.username === user || userData.email === user) && userData.password === pass) {
+        loginBox.style.display = "none";
+        dashboard.style.display = "block";
+        welcomeText.textContent = `Welcome, ${userData.username}!`;
+        updateProfile();
+      } else {
+        alert("Invalid login. Please sign up first.");
+      }
+    });
+
+    // Sign up
+    signupForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('signupEmail').value;
+      const phone = document.getElementById('signupPhone').value;
+      const pass = document.getElementById('signupPass').value;
+      const name = document.getElementById('signupName').value;
+      const username = document.getElementById('signupUser').value;
+
+      // Simple validation
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        alert("Enter a valid email!");
+        return;
+      }
+      if (!/^[0-9]{10}$/.test(phone)) {
+        alert("Enter a valid 10-digit phone number!");
+        return;
+      }
+
+      userData = { email, phone, password: pass, name, username };
+      signupBox.style.display = "none";
+      dashboard.style.display = "block";
+      welcomeText.textContent = `Welcome, ${userData.username}!`;
+      updateProfile();
+    });
+
+    // Update profile info
+    function updateProfile() {
+      infoName.textContent = userData.name;
+      infoUser.textContent = userData.username;
+      infoEmail.textContent = userData.email;
+      infoPhone.textContent = userData.phone;
+      profileName.textContent = userData.username;
+      profileCircle.textContent = userData.name.charAt(0).toUpperCase();
+    }
+
+    // Profile dropdown toggle
+    profileBtn.addEventListener('click', () => {
+      profileDropdown.style.display = profileDropdown.style.display === "block" ? "none" : "block";
+    });
+
+    // Logout
+    logout.addEventListener('click', (e) => {
+      e.preventDefault();
+      dashboard.style.display = "none";
+      loginBox.style.display = "block";
+      profileDropdown.style.display = "none";
+    });
+
+    // Send OTP
+    sendOtpBtn.addEventListener('click', () => {
+      if (!userData.email || !userData.phone) {
+        alert("Please sign up with valid email and phone first!");
+        return;
+      }
+      const otp = Math.floor(100000 + Math.random() * 900000);
+      alert(`OTP sent to Email: ${userData.email}\nPhone: ${userData.phone}\n\nYour OTP is: ${otp}`);
+    });
+  </script>
+</body>
+</html>
